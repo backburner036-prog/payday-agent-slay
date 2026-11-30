@@ -21,6 +21,18 @@ type Report = {
   summary: { swapsQuoted: number; swapsBlocked: number; holds: number; executed: number };
 };
 
+type AiExplanation = {
+  generatedAt: string;
+  model: string;
+  provider: string;
+  summary: { id: string; en: string };
+  whySplit: { id: string; en: string };
+  risks: { id: string; en: string }[];
+  guardrails: { id: string; en: string }[];
+  whatIf: { paydayWeth: string; needsWeth: string; savingsWeth: string; funWeth: string }[];
+  qa: { q: { id: string; en: string }; a: { id: string; en: string } }[];
+};
+
 const TOKENS = [
   { symbol: "WETH", address: "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14", decimals: 18 },
   { symbol: "USDC", address: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", decimals: 6 },
@@ -46,6 +58,8 @@ function splitPreview(amountEth: number, buckets: { name: string; bps: number; t
 export default function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [ai, setAi] = useState<AiExplanation | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [amount, setAmount] = useState(0.1);
   const [buckets, setBuckets] = useState(DEFAULT_BUCKETS);
   const bpsSum = buckets.reduce((a, b) => a + b.bps, 0);
@@ -55,17 +69,22 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(setReport)
       .catch((e) => setLoadError(`No report.json yet — run: npm run payday -- --amount 0.1 --out web/public/report.json (${e})`));
+    fetch("./ai-explanation.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(setAi)
+      .catch((e) => setAiError(`No ai-explanation.json yet — run: npm run explain (${e})`));
   }, []);
 
   const preview = useMemo(() => splitPreview(amount, buckets), [amount, buckets]);
 
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 880, margin: "0 auto", padding: 24, color: "#111" }}>
-      <h1>💸 Payday Agent</h1>
+      <h1>💸 Payday Agent + AI</h1>
       <p>
         Autonomous agent that splits payday <strong>50/30/20</strong> and swaps each slice to its target asset via{" "}
         <strong>Uniswap V3 on Sepolia</strong> — with guardrails (per-tx cap, max slippage 0.5%, token allowlist, dry-run by
-        default).
+        default). An <strong>AI layer</strong> (section 3) explains every run in plain Indonesian + English, with every
+        number verified against the on-chain reports.
       </p>
 
       <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginBottom: 16 }}>
@@ -151,12 +170,66 @@ export default function App() {
         )}
       </section>
 
+      <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginBottom: 16, background: "#f8f9ff" }}>
+        <h2>3 · AI explains this run 🤖</h2>
+        {aiError && <p style={{ color: "#a00" }}>{aiError}</p>}
+        {ai && (
+          <>
+            <p style={{ fontSize: 13, color: "#555" }}>
+              Generated once by {ai.model} ({ai.provider}) on {new Date(ai.generatedAt).toLocaleString()} from the verified
+              report JSONs — every amount is checked against the on-chain reports by <code>test/ai-explain.test.ts</code>.
+              No live AI call happens in this page; there is no API key here.
+            </p>
+            <h3>What happened</h3>
+            <p>{ai.summary.id}</p>
+            <p style={{ fontSize: 13, color: "#555" }}>{ai.summary.en}</p>
+            <h3>Why 50 / 30 / 20?</h3>
+            <p>{ai.whySplit.id}</p>
+            <p style={{ fontSize: 13, color: "#555" }}>{ai.whySplit.en}</p>
+            <h3>Risks — read this before trusting any number</h3>
+            <ul>
+              {ai.risks.map((r, i) => (
+                <li key={i}>{r.id} <span style={{ fontSize: 13, color: "#555" }}>({r.en})</span></li>
+              ))}
+            </ul>
+            <h3>Guardrails (enforced by code, not by the AI)</h3>
+            <ul>
+              {ai.guardrails.map((g, i) => (
+                <li key={i}>{g.id}</li>
+              ))}
+            </ul>
+            <h3>What if payday were bigger?</h3>
+            <table style={{ borderCollapse: "collapse" }}>
+              <thead>
+                <tr><th style={{ textAlign: "left", paddingRight: 12 }}>Payday</th><th style={{ textAlign: "left", paddingRight: 12 }}>Needs → USDC</th><th style={{ textAlign: "left", paddingRight: 12 }}>Savings → DAI</th><th style={{ textAlign: "left" }}>Fun (hold WETH)</th></tr>
+              </thead>
+              <tbody>
+                {ai.whatIf.map((w) => (
+                  <tr key={w.paydayWeth} style={{ borderTop: "1px solid #eee" }}>
+                    <td>{w.paydayWeth} WETH</td><td>{w.needsWeth} WETH</td><td>{w.savingsWeth} WETH</td><td>{w.funWeth} WETH</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <h3>Questions judges ask</h3>
+            {ai.qa.map((item, i) => (
+              <div key={i} style={{ marginBottom: 12 }}>
+                <strong>Q: {item.q.id}</strong>
+                <p style={{ margin: "4px 0" }}>{item.a.id}</p>
+                <p style={{ margin: "4px 0", fontSize: 13, color: "#555" }}>{item.a.en}</p>
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+
       <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
-        <h2>3 · Run it yourself</h2>
+        <h2>4 · Run it yourself</h2>
         <pre style={{ background: "#f6f6f6", padding: 12, overflowX: "auto" }}>{`npm install
-npm test                    # 11 unit tests (no network)
+npm test                    # 19 tests (no network; 1 integration test skipped)
 npm run quote -- --amount 0.1
 npm run payday -- --amount 0.1 --out web/public/report.json
+npm run explain             # AI explains the run -> web/public/ai-explanation.json (free Gemini model)
 npm run test:integration    # real V3 swaps on an Anvil Sepolia fork`}</pre>
         <p style={{ fontSize: 13, color: "#555" }}>
           Execution is opt-in twice: <code>PAYDAY_DRY_RUN=0</code> + <code>--execute</code> + <code>PRIVATE_KEY</code>{" "}

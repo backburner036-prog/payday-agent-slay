@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-30T03:41:09.121Z",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "Google Gemini API (free tier)",
+  "numbers": {
+    "dryRun": {
+      "date": "2026-11-29",
+      "amountInTotalHuman": "0.1 WETH",
+      "needs": {
+        "amountInWeth": "0.05",
+        "amountOut": "3731.596754",
+        "token": "USDC",
+        "fee": 500
+      },
+      "savings": {
+        "amountInWeth": "0.03",
+        "amountOut": "4663.771906285388535122",
+        "token": "DAI",
+        "fee": 3000
+      },
+      "fun": {
+        "amountInWeth": "0.02",
+        "action": "hold WETH"
+      }
+    },
+    "realSepolia": {
+      "date": "2026-11-30",
+      "amountInTotalHuman": "0.02 WETH",
+      "wallet": "0x9D5810E54427f76b156EaF025f5EDD53EFED63f4",
+      "wrapTxHash": "0xcce4f43bb55e94e7ffe2a3b245389c71fd703fed9affa230bddcd01f3d903b79",
+      "faucetTxHash": "0xb3a7d85eccd70a11c7085f2d39e076066301081db94b162a0689ff3db0201577",
+      "needs": {
+        "amountInWeth": "0.01",
+        "amountOut": "607.073002",
+        "token": "USDC",
+        "fee": 10000,
+        "txHash": "0xec2a87cc9d1b18471d6902e94dba2fe9f3403884ab237553dbb4971e53efdcbc",
+        "block": 12239979
+      },
+      "savings": {
+        "amountInWeth": "0.006",
+        "amountOut": "4594.593766768896066908",
+        "token": "DAI",
+        "fee": 3000,
+        "txHash": "0x44fc77bea7351d5228716221796ca72fc747e3b67e8cc4f892c8080a9f6f9cb7",
+        "block": 12239970
+      },
+      "fun": {
+        "amountInWeth": "0.004",
+        "action": "hold WETH"
+      },
+      "finalBalances": {
+        "usdc": "607.073002",
+        "dai": "4594.593766768896066908",
+        "weth": "0.024",
+        "eth": "0.009999999981607537"
+      }
+    },
+    "policy": {
+      "maxPerTxWeth": "0.5",
+      "maxSlippageBps": 50,
+      "maxSlippagePct": "0.5",
+      "allowlist": [
+        "WETH",
+        "USDC",
+        "DAI"
+      ]
+    }
+  },
+  "summary": {
+    "id": "Agen menjalankan eksekusi gaji secara nyata di jaringan Sepolia pada 30 Nov 2026 dengan total 0.02 WETH melalui dompet 0x9D5810E54427f76b156EaF025f5EDD53EFED63f4, menghasilkan 607.073002 USDC untuk kebutuhan dan 4594.593766768896066908 DAI untuk tabungan, sementara bagian senang-senang disimpan dalam WETH. Kuota 3731.596754 USDC pada uji coba kering (dry-run) 29 Nov 2026 hanyalah simulasi awal dari rencana yang sama.",
+    "en": "The agent executed a real payday run on Sepolia on 30 Nov 2026 with 0.02 WETH via wallet 0x9D5810E54427f76b156EaF025f5EDD53EFED63f4, swapping for 607.073002 USDC for needs and 4594.593766768896066908 DAI for savings, while holding fun in WETH. The 3731.596754 USDC dry-run quote on 29 Nov 2026 was only an earlier rehearsal of the same plan."
+  },
+  "whySplit": {
+    "id": "Alokasi kebutuhan masuk ke USDC sebagai stablecoin yang mudah dibelanjakan dan terlindung dari volatilitas ETH. Alokasi tabungan masuk ke DAI sebagai stablecoin di pos terpisah. Bagian senang-senang tetap dalam WETH untuk mempertahankan potensi kenaikan harga tanpa biaya tukar.",
+    "en": "Needs go to USDC as a spendable stablecoin shielded from ETH volatility. Savings go to DAI, a stablecoin in a separate pot. Fun stays in WETH to keep upside with no swap cost."
+  },
+  "risks": [
+    {
+      "id": "Harga kolam likuiditas Sepolia adalah harga testnet, bukan harga pasar riil; kutipan USDC dan DAI menyiratkan harga ETH yang sangat berbeda di berbagai kolam.",
+      "en": "Sepolia pool prices are testnet prices, not real-market prices — the USDC and DAI quotes imply wildly different ETH prices across pools."
+    },
+    {
+      "id": "Pergeseran harga atau slippage dapat terjadi sebelum transaksi dieksekusi di jaringan.",
+      "en": "Slippage or quote moving before execution can cause price discrepancies."
+    },
+    {
+      "id": "Risiko kontrak pintar atau kolam likuiditas dari DEX itu sendiri yang mendasarinya.",
+      "en": "Smart-contract or pool risk of the DEX itself."
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "Batas per transaksi 0,5 WETH: satu swap tidak pernah bisa menguras dompet.",
+      "en": "Per-transaction cap of 0.5 WETH: a single swap can never drain the wallet."
+    },
+    {
+      "id": "Slippage maks 0,5% ditegakkan on-chain lewat amountOutMinimum — swap gagal (revert) kalau harga bergerak melewatinya.",
+      "en": "Max slippage 0.5% enforced on-chain via amountOutMinimum — the swap reverts if the price moves past it."
+    },
+    {
+      "id": "Allowlist token: hanya WETH, USDC, dan DAI. Token lain ditolak sebelum quote dipakai.",
+      "en": "Token allowlist: only WETH, USDC and DAI. Any other token is rejected before its quote is used."
+    },
+    {
+      "id": "Dry-run adalah default: agen hanya merencanakan + meng-quote. Eksekusi butuh PAYDAY_DRY_RUN=0, --execute, dan PRIVATE_KEY — ketiganya.",
+      "en": "Dry-run is the default: the agent only plans + quotes. Execution needs PAYDAY_DRY_RUN=0, --execute and PRIVATE_KEY — all three."
+    }
+  ],
+  "whatIf": [
+    {
+      "paydayWeth": "0.1",
+      "needsWeth": "0.05",
+      "savingsWeth": "0.03",
+      "funWeth": "0.02"
+    },
+    {
+      "paydayWeth": "0.5",
+      "needsWeth": "0.25",
+      "savingsWeth": "0.15",
+      "funWeth": "0.1"
+    },
+    {
+      "paydayWeth": "1",
+      "needsWeth": "0.5",
+      "savingsWeth": "0.3",
+      "funWeth": "0.2"
+    }
+  ],
+  "qa": [
+    {
+      "q": {
+        "id": "Mengapa menggunakan rasio 50/30/20?",
+        "en": "Why 50/30/20?"
+      },
+      "a": {
+        "id": "Rasio tersebut membagi dana secara otomatis menjadi kebutuhan (50%), tabungan (30%), dan senang-senang (20%) sesuai kebijakan yang ditetapkan.",
+        "en": "It automatically splits the funds into needs (50%), savings (30%), and fun (20%) according to the defined policy."
+      }
+    },
+    {
+      "q": {
+        "id": "Apakah uang saya aman jika harga jatuh di tengah pertukaran?",
+        "en": "Is my money safe if the price crashes mid-swap?"
+      },
+      "a": {
+        "id": "Ya, pengaman on-chain diberlakukan seperti batasan per transaksi sebesar 0.5 WETH, slippage maksimal 0.5% yang ditegakkan melalui amountOutMinimum (transaksi akan dibatalkan jika melebihi), daftar izin token WETH/USDC/DAI, serta pengaturan default dry-run.",
+        "en": "Yes, guardrails protect it: per-tx cap of 0.5 WETH, max slippage 0.5% enforced on-chain via amountOutMinimum (swap reverts), token allowlist WETH/USDC/DAI, and dry-run default."
+      }
+    },
+    {
+      "q": {
+        "id": "Mengapa angka USDC dan DAI terlihat tidak konsisten dengan harga pasar?",
+        "en": "Why do the USDC and DAI numbers look inconsistent with market prices?"
+      },
+      "a": {
+        "id": "Harga kolam likuiditas Sepolia adalah harga testnet, bukan harga pasar riil.",
+        "en": "Sepolia pool prices are testnet prices, not real-market prices."
+      }
+    }
+  ]
+}

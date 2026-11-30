@@ -1,3 +1,5 @@
+# NOTE (SLAY HACKS fork): this file documents the original ETHGlobal submission (Nov 2026). For the SLAY HACKS submission, see README.md checklist + docs/demo-script-slay.md.
+
 # Submission notes — Payday Agent
 
 ## Status (27 Nov 2026, end of build day 1)
