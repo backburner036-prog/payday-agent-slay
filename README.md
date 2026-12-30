@@ -159,3 +159,5 @@ README.md  AI_USAGE.md  LICENSE  PLAN.md
 - [x] Screenshots (desktop full page, AI panel, mobile)
 - [ ] Demo video 2–4 min, ≥720p, human narration — script in `docs/demo-script-slay.md`; screen capture + voice = human step
 - [ ] Join hackathon + submit on Devpost — human step (account + eligibility are personal)
+
+**Docs:** [Development guide](docs/DEVELOPMENT.md)
