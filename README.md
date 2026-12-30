@@ -161,3 +161,5 @@ README.md  AI_USAGE.md  LICENSE  PLAN.md
 - [ ] Join hackathon + submit on Devpost — human step (account + eligibility are personal)
 
 **Docs:** [Development guide](docs/DEVELOPMENT.md)
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
