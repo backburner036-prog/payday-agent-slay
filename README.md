@@ -2,6 +2,8 @@
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 **One line:** an autonomous agent that, the moment payday lands, splits it **50/30/20** and swaps each slice to its target asset via **Uniswap V3 on Sepolia** — with hard guardrails so it can never drain a wallet — and an **AI layer that explains every run in plain language**.
 
 Built for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/) (Devpost, 7 Nov–7 Dec 2026). Submit deadline: **8 Dec 2026 05:00 WIB** (7 Dec 22:00 UTC).
